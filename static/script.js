@@ -54,7 +54,7 @@ const powStatus = document.getElementById('powStatus');
 // Step tracking
 const stepData = {
     1: { title: 'File Upload & Preprocessing', description: 'Uploading and preparing your audio file...', icon: 'fas fa-upload' },
-    2: { title: 'AI Transcription', description: 'Converting speech to text using Whisper AI...', icon: 'fas fa-microphone' },
+    2: { title: 'AI Transcription', description: 'Converting speech to text using Muse Ember 1.1...', icon: 'fas fa-microphone' },
     3: { title: 'Text Enhancement', description: 'Improving grammar and readability...', icon: 'fas fa-magic' },
     4: { title: 'Summary Generation', description: 'Creating a concise summary of key points...', icon: 'fas fa-list-ul' }
 };

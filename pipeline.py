@@ -319,13 +319,19 @@ def _post_openrouter_with_fallback(
     raise Exception("; ".join(errors) if errors else f"{label} failed: no models configured")
 
 
+def _decode_sse_line(raw_line) -> str:
+    if isinstance(raw_line, bytes):
+        return raw_line.decode("utf-8", errors="replace").strip()
+    return str(raw_line).strip()
+
+
 def _iter_responses_sse_tokens(response) -> Iterator[str]:
     """Iterate text deltas from an OpenRouter Responses API SSE stream."""
     yielded_delta = False
-    for raw_line in response.iter_lines(decode_unicode=True):
+    for raw_line in response.iter_lines(decode_unicode=False):
         if not raw_line:
             continue
-        line = raw_line.strip()
+        line = _decode_sse_line(raw_line)
         if not line or line.startswith(":") or not line.startswith("data:"):
             continue
         data_str = line[5:].strip()
@@ -369,10 +375,10 @@ def _iter_responses_sse_tokens(response) -> Iterator[str]:
 
 def _iter_chat_sse_tokens(response) -> Iterator[str]:
     """Iterate text deltas from an OpenRouter Chat Completions SSE stream."""
-    for raw_line in response.iter_lines(decode_unicode=True):
+    for raw_line in response.iter_lines(decode_unicode=False):
         if not raw_line:
             continue
-        line = raw_line.strip()
+        line = _decode_sse_line(raw_line)
         if not line or line.startswith(":") or not line.startswith("data:"):
             continue
         data_str = line[5:].strip()

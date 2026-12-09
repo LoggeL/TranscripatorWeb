@@ -189,13 +189,13 @@ class TestStreamingPipeline(unittest.TestCase):
     @patch("pipeline.requests.post")
     def test_stream_responses_deltas_and_comments(self, mock_post):
         sse_lines = [
-            ": OPENROUTER PROCESSING",
-            "",
-            'data: {"type":"response.created","response":{"id":"r1"}}',
-            'data: {"type":"response.output_text.delta","delta":"Hallo "}',
-            'data: {"type":"response.output_text.delta","delta":"Ümlaut!"}',
-            'data: {"type":"response.completed","response":{"output_text":"Hallo Ümlaut!"}}',
-            "data: [DONE]",
+            b": OPENROUTER PROCESSING",
+            b"",
+            b'data: {"type":"response.created","response":{"id":"r1"}}',
+            'data: {"type":"response.output_text.delta","delta":"Hallo für "}'.encode("utf-8"),
+            'data: {"type":"response.output_text.delta","delta":"Ümlaut!"}'.encode("utf-8"),
+            'data: {"type":"response.completed","response":{"output_text":"Hallo für Ümlaut!"}}'.encode("utf-8"),
+            b"data: [DONE]",
         ]
         mock_post.return_value = _mock_response(200, lines=sse_lines)
         path = _tmp_file(".wav", b"RIFF")
@@ -204,7 +204,7 @@ class TestStreamingPipeline(unittest.TestCase):
         finally:
             _cleanup(path)
 
-        self.assertEqual(tokens, ["Hallo ", "Ümlaut!"])
+        self.assertEqual(tokens, ["Hallo für ", "Ümlaut!"])
         payload = mock_post.call_args.kwargs["json"]
         self.assertTrue(payload["stream"])
         self.assertEqual(payload["model"], "meta/muse-ember-1.1:free")
@@ -270,15 +270,15 @@ class TestStreamingPipeline(unittest.TestCase):
             _mock_response(
                 200,
                 lines=[
-                    ": OPENROUTER PROCESSING",
-                    'data: {"choices":[{"delta":{"content":"Better "}}]}',
-                    'data: {"choices":[{"delta":{"content":"text."}}]}',
-                    "data: [DONE]",
+                    b": OPENROUTER PROCESSING",
+                    'data: {"choices":[{"delta":{"content":"Schöner "}}]}'.encode("utf-8"),
+                    'data: {"choices":[{"delta":{"content":"Text."}}]}'.encode("utf-8"),
+                    b"data: [DONE]",
                 ],
             ),
         ]
         tokens = list(pipeline.stream_improve_transcription("raw"))
-        self.assertEqual("".join(tokens), "Better text.")
+        self.assertEqual("".join(tokens), "Schöner Text.")
         tried = [c.kwargs["json"]["model"] for c in mock_post.call_args_list]
         self.assertEqual(tried, ["meta/muse-ember-1.1:free", "meta/muse-ember-1.1"])
 
